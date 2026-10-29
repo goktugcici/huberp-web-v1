@@ -1,0 +1,5 @@
+import { createParamDecorator } from '@nestjs/common';
+export const CurrentUser = createParamDecorator((_, context) => {
+    const request = context.switchToHttp().getRequest();
+    return request.user;
+});
