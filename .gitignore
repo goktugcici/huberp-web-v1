@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+coverage/
+.vite/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Databases and local data
+*.db
+*.sqlite
+*.sqlite3
+backups/
+
+# Legacy packaged desktop artifacts kept outside the new source line
+resources/
+locales/
+*.exe
+*.dll
+*.pak
+*.bin
+*.dat
+*.html
+vk_swiftshader_icd.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

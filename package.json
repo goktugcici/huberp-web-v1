@@ -1,0 +1,28 @@
+{
+  "name": "huberp-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HubERP Web 1.0 - on-prem, multi-user ERP platform",
+  "workspaces": [
+    "apps/api",
+    "apps/desktop",
+    "apps/web",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,green \"npm --workspace apps/api run dev\" \"npm --workspace apps/web run dev\"",
+    "build": "npm --workspace packages/shared run build && npm --workspace apps/api run build && npm --workspace apps/web run build",
+    "build:desktop": "npm run build && npm --workspace apps/desktop run build",
+    "test": "npm --workspace packages/shared run test && npm --workspace apps/api run test",
+    "test:smoke": "powershell -ExecutionPolicy Bypass -File scripts/smoke-huberp.ps1",
+    "test:workflow": "powershell -ExecutionPolicy Bypass -File scripts/workflow-huberp.ps1",
+    "db:generate": "npm --workspace apps/api run prisma:generate",
+    "db:migrate": "npm --workspace apps/api run prisma:migrate",
+    "db:seed": "npm --workspace apps/api run prisma:seed",
+    "backup:db": "powershell -ExecutionPolicy Bypass -File scripts/backup-postgres.ps1",
+    "restore:db": "powershell -ExecutionPolicy Bypass -File scripts/restore-postgres.ps1"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

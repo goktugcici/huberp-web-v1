@@ -1,0 +1,15 @@
+appId: com.huberp.web.desktop
+productName: HubERP Web 1.0
+artifactName: HubERP-Web-1.0-${version}-${os}-${arch}.${ext}
+directories:
+  output: release-desktop
+files:
+  - main.cjs
+  - preload.cjs
+extraResources:
+  - from: ../web/dist
+    to: web
+asar: true
+win:
+  target:
+    - portable

@@ -1,0 +1,64 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: huberp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: huberp
+      POSTGRES_PASSWORD: huberp
+      POSTGRES_DB: huberp
+    ports:
+      - "5432:5432"
+    volumes:
+      - huberp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U huberp -d huberp"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: huberp-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://huberp:huberp@postgres:5432/huberp?schema=public
+      PORT: 3000
+      WEB_ORIGIN: http://localhost:8080,http://127.0.0.1:8080,http://localhost:5173
+      HUBERP_DEPLOYMENT_MODE: ${HUBERP_DEPLOYMENT_MODE:-DEMO}
+      HUBERP_EDITION: ${HUBERP_EDITION:-Commercial Readiness}
+      HUBERP_CUSTOMER_NAME: ${HUBERP_CUSTOMER_NAME:-}
+      HUBERP_INSTALLATION_ID: ${HUBERP_INSTALLATION_ID:-local-dev}
+      HUBERP_LICENSE_KEY: ${HUBERP_LICENSE_KEY:-}
+      HUBERP_BACKUP_ENABLED: ${HUBERP_BACKUP_ENABLED:-false}
+      HUBERP_BACKUP_PATH: ${HUBERP_BACKUP_PATH:-}
+      HUBERP_IMPORT_TEMPLATES_READY: ${HUBERP_IMPORT_TEMPLATES_READY:-false}
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: huberp-web
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  huberp_pgdata:

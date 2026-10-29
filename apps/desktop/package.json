@@ -1,0 +1,15 @@
+{
+  "name": "@huberp/desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Separate desktop wrapper for HubERP Web 1.0",
+  "author": "HubERP Engineering Team",
+  "main": "main.cjs",
+  "scripts": {
+    "dev": "electron .",
+    "build": "powershell -ExecutionPolicy Bypass -File ../../scripts/package-desktop.ps1"
+  },
+  "devDependencies": {
+    "electron": "33.4.11"
+  }
+}

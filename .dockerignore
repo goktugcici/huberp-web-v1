@@ -1,0 +1,13 @@
+node_modules
+**/node_modules
+dist
+**/dist
+release-desktop
+backups
+.git
+.github
+*.log
+.env
+.env.*
+!.env.example
+apps/web/tsconfig.tsbuildinfo
