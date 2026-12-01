@@ -9,7 +9,7 @@ $root = Resolve-Path (Join-Path $PSScriptRoot "..")
 $envFile = Join-Path $root ".env"
 $envExample = Join-Path $root ".env.example"
 $desktopExe = Join-Path $root "release-desktop\HubERP Web 1.0-win-x64\HubERP Web 1.0.exe"
-$dockerInstaller = "G:\endustri-erp\tools\Docker Desktop Installer.exe"
+$dockerInstaller = "Docker Desktop Installer.exe"
 
 function Write-Step($message) {
   Write-Host ""

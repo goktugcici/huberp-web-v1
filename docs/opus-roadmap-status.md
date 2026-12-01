@@ -4,7 +4,7 @@ Date: 2026-05-13
 
 ## Current Position
 
-HubERP Web 1.0 is now implemented as a separate source line under `G:\endustri-erp\huberp-web-v1`. The legacy `HubERP Elite Enterprise.exe` and its packaged resources remain untouched.
+HubERP Web 1.0 is now implemented as a separate source line under `./`. The legacy `HubERP Elite Enterprise.exe` and its packaged resources remain untouched.
 
 ## Phase Status
 
@@ -48,4 +48,4 @@ HubERP Web 1.0 is now implemented as a separate source line under `G:\endustri-e
 - `npm run db:generate`: passed after multi-warehouse schema changes.
 - Browser smoke test: login screen rendered.
 - Docker compose runtime test: not run on this machine because Docker is not installed or not on `PATH`.
-- Docker Desktop installer downloaded to `G:\endustri-erp\tools\Docker Desktop Installer.exe`.
+- Docker Desktop installer downloaded to `Docker Desktop`.

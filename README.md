@@ -1,39 +1,41 @@
-# HubERP Web 1.0
+# 🏭 HubERP Web 1.0 — On-Prem Çok Kullanıcılı Üretim & ERP Platformu
 
-HubERP Web, eski Electron bundle davranışını referans alarak temiz kaynak kodla yeniden kurulan on-prem, çok kullanıcılı ERP hattıdır.
+**HubERP Web**, üretim planlama, stok/depo, kalite, OEE takibi ve LOT/barkod/QR izlenebilirlik süreçlerini tek çatı altında toplayan on-prem, çok kullanıcılı bir ERP platformudur.
 
-## Neler Geldi
+![HubERP Web Demo](docs/screenshots/huberp_demo.gif)
 
-- `apps/api`: NestJS + Prisma + PostgreSQL API
-- `apps/web`: React + Vite + TypeScript web uygulaması
-- `packages/shared`: ortak roller, durumlar, tipler ve hesaplama yardımcıları
-- Docker Compose ile yerel PostgreSQL
-- Seed verisi: eski demo/localStorage modelini temsil eden başlangıç ERP verileri
-- JWT access/refresh auth, Argon2id parola hash, RBAC ve audit log altyapısı
-- Faz 2 başlangıcı: OEE kayıtları, Gantt-lite üretim planı, LOT/barkod/QR izlenebilirlik
+| Canlı Operasyon Dashboard | Gantt-Lite Üretim & İş Emri | OEE Trend & Makine Skoru | LOT / Barkod / QR İzlenebilirlik |
+| :---: | :---: | :---: | :---: |
+| ![Dashboard](docs/screenshots/huberp_dashboard.png) | ![Production](docs/screenshots/huberp_production.png) | ![OEE](docs/screenshots/huberp_oee.png) | ![Traceability](docs/screenshots/huberp_traceability.png) |
 
-## Başlatma
+---
 
-En kolay yol:
+## 🏗️ Monorepo Mimarisi & Teknoloji Yığını
 
-```powershell
-.\scripts\start-huberp.ps1
-```
+- **`apps/api`:** NestJS + Prisma ORM + PostgreSQL REST API (Swagger/OpenAPI `/docs`)
+- **`apps/web`:** React 19 + Vite + TypeScript yönetim arayüzü
+- **`apps/desktop`:** Electron masaüstü kabuğu
+- **`packages/shared`:** Ortak RBAC rolleri, durum tipleri ve OEE/hesaplama yardımcıları
+- **Güvenlik & Altyapı:** JWT access/refresh token, **Argon2id** parola hashleme, rol tabanlı erişim kontrolü (**RBAC**), audit log ve **Docker Compose** (PostgreSQL + API + Web)
 
-veya Windows'ta çift tıklama:
+---
 
-```text
-G:\endustri-erp\huberp-web-v1\Start HubERP Web 1.0.cmd
-G:\endustri-erp\huberp-web-v1\HubERP Web 1.0 Başlat.cmd
-```
+## ⚙️ Öne Çıkan Endüstri Mühendisliği & ERP Modülleri
 
-Bu başlatıcı Docker Compose ile PostgreSQL + API servislerini açar, migration/seed işlemini yapar ve desktop uygulamayı başlatır. Docker Desktop kurulu değilse `G:\endustri-erp\tools\Docker Desktop Installer.exe` yolundaki installer'ı gösterir.
+1. **Üretim Planlama & Gantt-Lite:** BOM/reçete referanslı iş emirleri, istasyon planlama ve zaman çizelgesi görünümü.
+2. **OEE & Ekipman Performansı:** Availability × Performance × Quality formülüyle makine/vardiya bazlı OEE kayıtları ve trend analizi.
+3. **LOT / Barkod / QR İzlenebilirlik:** Hammadde çıkışından üretim iş emrine ve final kalite onayına kadar tam üretim soyağacı.
+4. **Stok, Depo & Finans:** Çoklu depo transferleri, kritik stok uyarıları, satınalma, satış, cari hesaplar ve ticari kurulum hazırlık kontrolü (`/api/system/readiness`).
 
-Manuel geliştirme modu:
+---
 
-```powershell
+## 🛠️ Hızlı Başlangıç (Geliştirme & On-Prem Docker)
+
+### Yerel Geliştirme
+
+```bash
 npm install
-Copy-Item .env.example .env
+cp .env.example .env
 docker compose up -d postgres
 npm run db:generate
 npm run db:migrate
@@ -41,120 +43,27 @@ npm run db:seed
 npm run dev
 ```
 
-Varsayılan kullanıcı:
+* **Web Arayüzü:** `http://localhost:5173`
+* **API:** `http://localhost:3000/api`
+* **OpenAPI / Swagger:** `http://localhost:3000/docs`
+* **Varsayılan Seed Giriş:** `admin` / `ChangeMe!2026`
 
-- Kullanıcı: `admin`
-- Şifre: `ChangeMe!2026`
+### Tam On-Prem Stack (Docker Compose)
 
-Web: `http://localhost:5173`
-API: `http://localhost:3000/api`
-OpenAPI: `http://localhost:3000/docs`
-
-## On-Prem Stack
-
-Docker kurulu makinede tüm servisleri birlikte çalıştırmak için:
-
-```powershell
-Copy-Item .env.example .env
+```bash
+cp .env.example .env
 docker compose up -d --build
 npm run db:seed
 ```
 
-Web arayüzü: `http://localhost:8080`
+### Testler & Doğrulama
 
-## Ticari Hazırlık
-
-Satılabilir kurulum hattı için uygulamada `Ticari Hazırlık` ekranı bulunur. Bu ekran `/api/system/readiness` endpoint'inden lisans, kurulum modu, yedekleme, import ve hukuki paket durumunu okur.
-
-Canlı/pilot müşteri kurulumunda `.env` içindeki şu alanlar müşteri bazlı doldurulmalıdır:
-
-```text
-HUBERP_DEPLOYMENT_MODE=PILOT veya PRODUCTION
-HUBERP_EDITION=Production
-HUBERP_CUSTOMER_NAME=Firma Unvani
-HUBERP_INSTALLATION_ID=customer-short-code
-HUBERP_LICENSE_KEY=lisans-anahtari
-HUBERP_BACKUP_ENABLED=true
-HUBERP_BACKUP_PATH=G:\huberp-backups
+```bash
+npm test          # packages/shared ve apps/api testleri
+npm run build     # shared + api + web production build
 ```
 
-Detaylı ticari uygulama planı: `docs/commercialization-implementation.md`
+---
 
-Bu makinede Docker yoksa installer hazır:
-
-```text
-G:\endustri-erp\tools\Docker Desktop Installer.exe
-```
-
-Docker Desktop Windows kurulumunda Docker'ın önerdiği per-user kurulum komutu:
-
-```powershell
-Start-Process 'G:\endustri-erp\tools\Docker Desktop Installer.exe' -Wait -ArgumentList 'install', '--user'
-```
-
-Kurulumdan sonra Docker Desktop'ı başlatıp lisans/WSL2 adımlarını tamamlamak gerekir.
-
-Veritabanı yedeği:
-
-```powershell
-npm run backup:db
-```
-
-Geri yükleme:
-
-```powershell
-npm run restore:db -- -BackupFile .\backups\huberp-YYYYMMDD-HHMMSS.sql
-```
-
-## Ayrı Desktop Paket
-
-Mevcut `G:\endustri-erp\HubERP Elite Enterprise.exe` dosyasına dokunulmaz. Yeni web hattı ayrı paketlenir:
-
-```powershell
-npm run build:desktop
-```
-
-Çıktı:
-
-```text
-G:\endustri-erp\huberp-web-v1\release-desktop\HubERP Web 1.0-win-x64\HubERP Web 1.0.exe
-```
-
-Bu EXE web arayüzünü paketler. İş verisi için API/PostgreSQL servisleri ayrıca çalışır durumda olmalıdır; `file://` paketinden açıldığında client varsayılan olarak `http://localhost:3000/api` adresini kullanır.
-
-EXE giriş ekranında `API servisine ulaşılamıyor` mesajı görülürse önce `HubERP Web 1.0 Başlat.cmd` çalıştırılmalıdır.
-
-## Test Süreci
-
-Temel unit/API contract testleri:
-
-```powershell
-npm test
-```
-
-Production build ve desktop paket testi:
-
-```powershell
-npm run build
-npm --workspace apps/desktop run build
-```
-
-Çalışan Docker/PostgreSQL/API üstünde smoke test:
-
-```powershell
-npm run test:smoke
-```
-
-Bu smoke test şunları doğrular: Docker servisleri, API health, admin login, dashboard, ürünler, depolar, depo bakiyeleri, OEE trend, izlenebilirlik sorgusu, desktop `file://` CORS uyumu, paketli asset yolu ve desktop proses başlangıcı.
-
-Canlı API/PostgreSQL üzerinde uçtan uca iş akışı testi:
-
-```powershell
-npm run test:workflow
-```
-
-Bu workflow test `TST-...` prefixli test kayıtları oluşturur ve şunları doğrular: satınalma-mal kabul-stok-kalite-finans, satış-teklif-sipariş-finans, üretim-start-complete-kalite-lot-izlenebilirlik, depo transferi ve audit kaydı.
-
-## Üretim Notu
-
-V1 tek şirket/on-prem kabulüyle tasarlandı. Multi-tenant SaaS, e-Fatura/e-Arşiv ve gerçek zamanlı WebSocket sonraki fazlara bırakıldı.
+## 👨‍💻 Geliştirici
+* **Göktuğ Cici** ([@goktugcici](https://github.com/goktugcici))
