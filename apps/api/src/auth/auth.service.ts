@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import argon2 from 'argon2';
 import { PrismaService } from '../common/prisma.service.js';
+import { getJwtSecret } from './auth.config.js';
 
 interface TokenPayload {
   sub: string;
@@ -36,7 +37,7 @@ export class AuthService {
 
   async refresh(refreshToken: string) {
     const payload = await this.jwt.verifyAsync<TokenPayload>(refreshToken, {
-      secret: process.env.JWT_REFRESH_SECRET ?? 'dev-refresh-secret'
+      secret: getJwtSecret('JWT_REFRESH_SECRET', 'dev-refresh-secret')
     });
 
     const candidates = await this.prisma.refreshToken.findMany({
@@ -84,11 +85,11 @@ export class AuthService {
 
   private async issueTokens(payload: TokenPayload) {
     const accessToken = await this.jwt.signAsync(payload, {
-      secret: process.env.JWT_ACCESS_SECRET ?? 'dev-access-secret',
+      secret: getJwtSecret('JWT_ACCESS_SECRET', 'dev-access-secret'),
       expiresIn: process.env.JWT_ACCESS_TTL ?? '15m'
     });
     const refreshToken = await this.jwt.signAsync(payload, {
-      secret: process.env.JWT_REFRESH_SECRET ?? 'dev-refresh-secret',
+      secret: getJwtSecret('JWT_REFRESH_SECRET', 'dev-refresh-secret'),
       expiresIn: process.env.JWT_REFRESH_TTL ?? '7d'
     });
 
