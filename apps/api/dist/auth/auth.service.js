@@ -11,6 +11,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import argon2 from 'argon2';
 import { PrismaService } from '../common/prisma.service.js';
+import { getJwtSecret } from './auth.config.js';
 let AuthService = class AuthService {
     prisma;
     jwt;
@@ -36,7 +37,7 @@ let AuthService = class AuthService {
     }
     async refresh(refreshToken) {
         const payload = await this.jwt.verifyAsync(refreshToken, {
-            secret: process.env.JWT_REFRESH_SECRET ?? 'dev-refresh-secret'
+            secret: getJwtSecret('JWT_REFRESH_SECRET', 'dev-refresh-secret')
         });
         const candidates = await this.prisma.refreshToken.findMany({
             where: { userId: payload.sub, revokedAt: null, expiresAt: { gt: new Date() } },
@@ -78,11 +79,11 @@ let AuthService = class AuthService {
     }
     async issueTokens(payload) {
         const accessToken = await this.jwt.signAsync(payload, {
-            secret: process.env.JWT_ACCESS_SECRET ?? 'dev-access-secret',
+            secret: getJwtSecret('JWT_ACCESS_SECRET', 'dev-access-secret'),
             expiresIn: process.env.JWT_ACCESS_TTL ?? '15m'
         });
         const refreshToken = await this.jwt.signAsync(payload, {
-            secret: process.env.JWT_REFRESH_SECRET ?? 'dev-refresh-secret',
+            secret: getJwtSecret('JWT_REFRESH_SECRET', 'dev-refresh-secret'),
             expiresIn: process.env.JWT_REFRESH_TTL ?? '7d'
         });
         await this.prisma.refreshToken.create({

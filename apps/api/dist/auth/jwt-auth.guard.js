@@ -11,6 +11,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { IS_PUBLIC_KEY } from './public.decorator.js';
+import { getJwtSecret } from './auth.config.js';
 let JwtAuthGuard = class JwtAuthGuard {
     jwt;
     reflector;
@@ -32,7 +33,7 @@ let JwtAuthGuard = class JwtAuthGuard {
             throw new UnauthorizedException('Missing bearer token');
         try {
             request.user = await this.jwt.verifyAsync(token, {
-                secret: process.env.JWT_ACCESS_SECRET ?? 'dev-access-secret'
+                secret: getJwtSecret('JWT_ACCESS_SECRET', 'dev-access-secret')
             });
             return true;
         }
